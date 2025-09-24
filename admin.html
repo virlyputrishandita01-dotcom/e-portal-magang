@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="margin-top:30px; display:flex; justify-content:center;">
+    <div style="background:white; padding:25px; border-radius:12px; width:95%; max-width:1200px; box-shadow:0 4px 15px rgba(0,0,0,0.1);">
+        
+        <h2 style="text-align:center; margin-bottom:20px; color:#27528b;">📋 Data Pendaftaran Magang</h2>
+        
+        <table class="table table-bordered table-striped" style="width:100%; text-align:center; border-radius:10px; overflow:hidden;">
+            <thead style="background:#27528b; color:white;">
+                <tr>
+                    <th>No</th>
+                    <th>Nama</th>
+                    <th>Email</th>
+                    <th>No. HP</th>
+                    <th>Tgl Mulai</th>
+                    <th>Tgl Akhir</th>
+                    <th>Universitas</th>
+                    <th>Surat</th>
+                    <th>Proposal</th>
+                    <th>Waktu Daftar</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ row.nama }}</td>
+                    <td>{{ row.email }}</td>
+                    <td>{{ row.hp }}</td>
+                    <td>{{ row.tgl_mulai }}</td>
+                    <td>{{ row.tgl_akhir }}</td>
+                    <td>{{ row.universitas }}</td>
+                    <td>
+                        {% if row.surat %}
+                            {% set surat_file = row.surat.replace('\\','/').split('/')[-1] %}
+                            <a href="{{ url_for('uploaded_file', filename=surat_file) }}" target="_blank" 
+                               class="btn btn-info btn-sm" style="margin:2px;">📄 Lihat</a>
+                            <a href="{{ url_for('uploaded_file', filename=surat_file) }}" download 
+                               class="btn btn-secondary btn-sm" style="margin:2px;">⬇ Download</a>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if row.proposal %}
+                            {% set proposal_file = row.proposal.replace('\\','/').split('/')[-1] %}
+                            <a href="{{ url_for('uploaded_file', filename=proposal_file) }}" target="_blank" 
+                               class="btn btn-info btn-sm" style="margin:2px;">📄 Lihat</a>
+                            <a href="{{ url_for('uploaded_file', filename=proposal_file) }}" download 
+                               class="btn btn-secondary btn-sm" style="margin:2px;">⬇ Download</a>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>{{ row.created_at }}</td>
+                    <td>
+                        {% if row.status == "accepted" %}
+                            <span style="color:green; font-weight:bold;">Diterima</span>
+                        {% elif row.status == "rejected" %}
+                            <span style="color:red; font-weight:bold;">Ditolak</span>
+                        {% else %}
+                            <span style="color:orange;">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('accept_pendaftaran', id=row.id) }}" 
+                           class="btn btn-success btn-sm" style="margin:2px;">✅ Accept</a>
+                        <a href="{{ url_for('reject_pendaftaran', id=row.id) }}" 
+                           class="btn btn-danger btn-sm" style="margin:2px;">❌ Reject</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
